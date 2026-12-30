@@ -486,6 +486,14 @@ class ResumeSyncer:
         )
         self._write_cv_section("summary.tex", content)
 
+    # Bullet budget for the one-page resume, which CI asserts is exactly one
+    # page. With the 0.4in page margins set in styles/resume-formatting.sty the
+    # text block is 740.77pt tall and this 7/3 split fills it to 735.54pt,
+    # leaving ~5pt. Each extra bullet costs ~24pt, so raising either number
+    # overflows onto a second page. Widen the margins first if more is needed.
+    RESUME_FEATURED_BULLETS = 7
+    RESUME_COMPACT_BULLETS = 3
+
     def update_cv_experience(self):
         """Write featured, compact, and earlier experience entries."""
         entries = sorted(
@@ -523,10 +531,10 @@ class ResumeSyncer:
                         for bullet in role.get("bullets") or []:
                             lines.append(f"\\cvBullet{{{self._escape_latex(bullet)}}}")
                 else:
-                    for bullet in extract_cv_bullets(entry, max_bullets=5):
+                    for bullet in extract_cv_bullets(entry, max_bullets=self.RESUME_FEATURED_BULLETS):
                         lines.append(f"\\cvBullet{{{self._escape_latex(bullet)}}}")
             else:
-                for bullet in extract_cv_bullets(entry, max_bullets=2):
+                for bullet in extract_cv_bullets(entry, max_bullets=self.RESUME_COMPACT_BULLETS):
                     lines.append(f"\\cvBullet{{{self._escape_latex(bullet)}}}")
 
         if earlier:
