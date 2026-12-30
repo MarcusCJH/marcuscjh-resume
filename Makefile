@@ -28,18 +28,24 @@ sync:
 
 cv:
 	@echo [cv] Compiling $(CV_PDF)...
-	@$(PYTHON) -c "from pathlib import Path; import subprocess, sys; \
-	Path('out').mkdir(exist_ok=True); out=str(Path('out').resolve()); \
+	@$(PYTHON) -c "from pathlib import Path; import subprocess, sys, time; \
+	Path('out').mkdir(exist_ok=True); out=str(Path('out').resolve()); t=time.time(); \
 	r=subprocess.run(['pdflatex','-interaction=nonstopmode',f'-output-directory={out}','cv.tex'], cwd='src'); \
-	sys.exit(r.returncode)"
+	p=Path(r'$(CV_PDF)'); \
+	sys.exit(r.returncode or (0 if p.exists() and p.stat().st_mtime >= t - 2 else \
+	'[cv] FAILED: $(CV_PDF) was not written. The engine reported success but no PDF \
+	appeared - it is usually open in a PDF viewer holding a write lock.'))"
 	@echo [cv] Done: $(CV_PDF)
 
 resume:
 	@echo [resume] Compiling $(RESUME_PDF)...
-	@$(PYTHON) -c "from pathlib import Path; import subprocess, sys; \
-	Path('out').mkdir(exist_ok=True); out=str(Path('out').resolve()); \
+	@$(PYTHON) -c "from pathlib import Path; import subprocess, sys, time; \
+	Path('out').mkdir(exist_ok=True); out=str(Path('out').resolve()); t=time.time(); \
 	r=subprocess.run(['xelatex','-interaction=nonstopmode',f'-output-directory={out}','resume.tex'], cwd='src'); \
-	sys.exit(r.returncode)"
+	p=Path(r'$(RESUME_PDF)'); \
+	sys.exit(r.returncode or (0 if p.exists() and p.stat().st_mtime >= t - 2 else \
+	'[resume] FAILED: $(RESUME_PDF) was not written. The engine reported success but no PDF \
+	appeared - it is usually open in a PDF viewer holding a write lock.'))"
 	@echo [resume] Done: $(RESUME_PDF)
 
 pdf: resume
